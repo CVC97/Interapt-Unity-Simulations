@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "ilias-precession-simulation.slnx"
+    "dotnet.defaultSolution": "interapt-unity-simulations.slnx"
 }
