@@ -22,7 +22,7 @@ public static class InertiaSceneSetup {
     private const int UiLayer = 5;
 
     private static readonly Color Graphite = new Color32(70, 75, 85, 255);
-    private static readonly Color ForstGruen = new Color32(37, 105, 81, 255);
+    private static readonly Color UniBlau4 = new Color32(80, 165, 210, 255);
     private static readonly Color UniBlau1 = new Color32(21, 50, 104, 255);
     private static readonly Color UniBlau3 = new Color32(0, 145, 200, 255);
     private static readonly Color PhysikGelb = new Color32(253, 166, 66, 255);
@@ -45,9 +45,9 @@ public static class InertiaSceneSetup {
         materials.dark = StudioLook.Lit(MaterialFolder, "InertiaDark", new Color32(48, 50, 56, 255), 0f, 0.25f);
         materials.paper = StudioLook.Lit(MaterialFolder, "InertiaPaper", new Color32(246, 244, 238, 255), 0f, 0.1f);
         materials.spring = StudioLook.Unlit(MaterialFolder, "InertiaSpring", new Color32(150, 118, 62, 255));
-        materials.ellipsoid = StudioLook.Transparent(MaterialFolder, "InertiaEllipsoid", WithAlpha(ForstGruen, 0.38f), true, true, 0.6f);
-        materials.theta = StudioLook.Unlit(MaterialFolder, "InertiaTheta", ForstGruen);
-        materials.tangentPlane = StudioLook.Transparent(MaterialFolder, "InertiaTangentPlane", WithAlpha(ForstGruen, 0.22f), false, false);
+        materials.ellipsoid = StudioLook.Transparent(MaterialFolder, "InertiaEllipsoid", WithAlpha(UniBlau4, 0.38f), true, true, 0.6f);
+        materials.theta = StudioLook.Unlit(MaterialFolder, "InertiaTheta", UniBlau4);
+        materials.tangentPlane = StudioLook.Transparent(MaterialFolder, "InertiaTangentPlane", WithAlpha(UniBlau4, 0.22f), false, false);
         materials.axisLine = StudioLook.DashedLineMaterial;
         materials.graphite = StudioLook.Unlit(MaterialFolder, "InertiaGraphite", Graphite);
         materials.arrowL = StudioLook.Unlit(MaterialFolder, "InertiaArrowL", UniBlau3);
@@ -56,7 +56,7 @@ public static class InertiaSceneSetup {
         materials.panel = StudioLook.Transparent(MaterialFolder, "InertiaPanel", new Color(1f, 1f, 1f, 0.92f), false, false);
         materials.panelLine = StudioLook.Unlit(MaterialFolder, "InertiaPanelLine", Graphite);
         materials.panelGrid = StudioLook.Unlit(MaterialFolder, "InertiaPanelGrid", new Color32(212, 216, 222, 255));
-        materials.panelPoint = StudioLook.Unlit(MaterialFolder, "InertiaPanelPoint", ForstGruen);
+        materials.panelPoint = StudioLook.Unlit(MaterialFolder, "InertiaPanelPoint", UniBlau4);
         materials.panelHighlight = StudioLook.Unlit(MaterialFolder, "InertiaPanelHighlight", UniBlau1);
         materials.font = TMP_Settings.defaultFontAsset;
         materials.labelOverlay = StudioLook.LabelMaterial;

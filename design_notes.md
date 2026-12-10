@@ -249,7 +249,7 @@ Built with Claude for Carlo on 2026-12-10, by the module's plan (`../interapt-po
 |---|---|
 | **Physics → Unity rotations via the matrix**, `LookRotation(image of R's y column, image of R's z column)` (`InertiaUnity.Q`) | The y–z swap of `PhysicsToUnity` applied to a whole rotation; no angle signs to get wrong (section 3's lesson). |
 | **The body floats on a pin above the carrier**, lifted by its extent below the centre of mass; without the stand at a fixed height | A tilted body must clear the carrier; without the stand (the ellipsoid pages) it turns in place and stays in the camera's view. |
-| **The ellipsoid**: translucent Lit surface plus its three principal sections as forst-grün lines | The translucent surface alone was hard to read on the light stage (screenshots). |
+| **The ellipsoid**: translucent Lit surface plus its three principal sections as uni-blau-4 lines (Θ's colour; forst-grün until 2026-12-10) | The translucent surface alone was hard to read on the light stage (screenshots). |
 | **Graph panels and the strip in an overlay camera** | Always in view, never hidden by the apparatus, independent of the orbit; points only. A press on the strip blocks the orbit (`OrbitCamera.BlockOrbit`), a click without dragging picks the nearest mark in its row (10 px). |
 | **The camera's view per preset** (`InertiaSim.ApplyCamera`) | The body's reach sets the distance; with a plot the target moves right so the apparatus sits left of the panel. The wheel has its own view. |
 | **The stopwatch in the sim** | It runs on simulated time; the page shows it from the state. |

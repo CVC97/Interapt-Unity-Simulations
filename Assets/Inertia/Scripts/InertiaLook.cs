@@ -16,9 +16,9 @@ public class InertiaLook : MonoBehaviour {
     public Material spring;
 
     [Header("Helpers (unlit, no shadows)")]
-    public Material ellipsoid;          // translucent forst-grün
-    public Material theta;              // opaque forst-grün: the radius marker, plot points
-    public Material tangentPlane;       // faint forst-grün
+    public Material ellipsoid;          // translucent uni-blau-4
+    public Material theta;              // opaque uni-blau-4: the radius marker, plot points
+    public Material tangentPlane;       // faint uni-blau-4
     public Material axisLine;           // dashed graphite (Shared ModuleDashedLine)
     public Material graphite;           // principal axes, marks, plot frames, the string
     public Material arrowL;
@@ -29,7 +29,7 @@ public class InertiaLook : MonoBehaviour {
     public Material panel;              // white, slightly translucent
     public Material panelLine;          // graphite
     public Material panelGrid;          // light grey
-    public Material panelPoint;         // forst-grün
+    public Material panelPoint;         // uni-blau-4
     public Material panelHighlight;     // the picked marks
 
     [Header("Text")]

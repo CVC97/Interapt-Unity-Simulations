@@ -18,6 +18,6 @@ public static class InertiaUnity {
     public static readonly Color UniBlau1 = new Color32(21, 50, 104, 255);          // ω
     public static readonly Color UniBlau3 = new Color32(0, 145, 200, 255);          // L
     public static readonly Color PhysikGelb = new Color32(253, 166, 66, 255);       // D (torque)
-    public static readonly Color ForstGruen = new Color32(37, 105, 81, 255);        // Θ: the ellipsoid, its radius, the plots' points
+    public static readonly Color UniBlau4 = new Color32(80, 165, 210, 255);          // Θ: the ellipsoid, its radius, the plots' points
     public static readonly Color Graphite = new Color32(70, 75, 85, 255);           // axes, plot frames, marks
 }
