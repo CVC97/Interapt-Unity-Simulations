@@ -18,9 +18,10 @@ Related: the learning module [`../interapt-precession-module`](https://github.co
 | Simulation | Module | Scene | Build profile → output | Release | Live |
 |---|---|---|---|---|---|
 | Precession (lab gyroscope, simple top, assembly game) | `interapt-precession-module` | `Assets/Precession/PrecessionScene.unity` | *Web - Precession - Release* → `Builds/PrecessionWeb/` | tag `precession-sim-v*` + release file `PrecessionWeb.zip` (up to v1.4.0: `module-sim-v*`, `ModuleWeb.zip`) | `module-sim-v1.4.0` |
+| Inertia (Drehgestell with bodies and ellipsoid, the wheel of Part B; section 9) | `interapt-inertia-module` | `Assets/Inertia/InertiaScene.unity` | *Web - Inertia - Release* → `Builds/InertiaWeb/` | tag `inertia-sim-v*` + release file `InertiaWeb.zip` | none yet (built locally 2026-12-10) |
 | Original noir top (**frozen**, section 4) | none (standalone) | source only in the history | – | tag `sim-v*` → GitHub Pages from `docs/` | `sim-v1.1.0` |
 
-Candidates for the next simulations (the portal's `roadmaps.md`): Trägheitsmoment (Versuch 2, reuses the gyroscope's physics and look) and Magnetfelder (Versuche 14 + 15). The Pohl module's simulations are 2D canvases and stay in that module.
+Next candidate (the portal's `roadmaps.md`): Magnetfelder (Versuche 14 + 15). The Pohl module's simulations are 2D canvases and stay in that module.
 
 ### Layout
 
@@ -189,7 +190,7 @@ module page ◄── postMessage {source:'precession-sim', type:'ready' | 'stat
 ```
 Assets/Shared/Physics/            Vec3d (assembly SharedPhysics, no Unity)
 Assets/Shared/Scripts/            SimulationTime, OrbitCamera, PhysicsToUnity, ArrowBase, VectorArrow(3D), ConeMesh, HelperCone, VectorLabel
-Assets/Shared/Editor/             SimBuild (menu <Name> → Build web version, command line)
+Assets/Shared/Editor/             SimBuild (menu <Name> → Build web version, command line), StudioLook (the look, read-only on the stage assets)
 Assets/Shared/Plugins/            ModuleBridge.jslib (C# → page, for every simulation)
 Assets/Shared/Materials/ …        the studio stage: ModuleFloor, ModuleLabel, ModuleDashedLine; ModuleVolumeProfile.asset;
   Textures/, Meshes/, link.xml    studio HDR, reflection cubemap, dash texture; SmoothCylinder; classes Strip Engine Code must keep
@@ -213,8 +214,8 @@ docs/, .github/workflows/pages.yml  the frozen original's GitHub Pages build (de
 ## 8 Open items
 
 - **Touch orbit and pinch zoom** exist in `engine-simulations`' Shared `OrbitCamera` (2026-11-20). Bring them over: it closes the "no touch rotation" item below, for every simulation.
-- **Generic module template:** `PrecessionModule` holds the precession's source names and command allowlist. With the second simulation, make one template with a per-simulation allowlist (a contract change: the module's `shared/sim-embed/` changes with it).
-- **Studio look into Shared/Editor** (section 1, *Adding a simulation*, step 2), with the second simulation.
+- **Generic module template:** `PrecessionModule` holds the precession's source names and command allowlist. The second simulation got a copy instead (`InertiaModule`, its own names and allowlist), to keep the live precession contract untouched; one template with a per-simulation allowlist remains possible (a contract change: the modules' `shared/sim-embed/` change with it).
+- **Studio look into Shared/Editor** (section 1, *Adding a simulation*, step 2): begun with the second simulation (2026-12-10): `Shared/Editor/StudioLook.cs` holds the look's values (copied from `PrecessionSceneSetup.ApplyLook`) and material helpers; Inertia uses it, the precession's menu still has its own copy. Switching the precession over needs its scene checked in the editor. The apparatus metals were **not** moved to `Shared/Materials` (the editor was open, and moving assets under an open editor is the risky way, section 1): Inertia has its own `InertiaSteel`, `InertiaAluminium`, `InertiaDark` with the same values. Move them together when the precession switches to `StudioLook`.
 - `IGyroscopeModelSource` has a single implementation since the original is gone; `VectorDisplay` could take `ModuleGyroscopeController` directly.
 - The global scene list (`EditorBuildSettings`) only holds `PrecessionScene`; each profile has its own list anyway.
 - **Assembly game on real devices:** dragging parts with a finger on phones and tablets is untested (only `Pointer.current` in the code, and headless Chrome driven by commands). The module page offers no buttons for the prepared camera views (`SetCameraView`); add them if students lose the tray from view.
@@ -226,3 +227,40 @@ docs/, .github/workflows/pages.yml  the frozen original's GitHub Pages build (de
 - Build size: ~18 MB up to v1.4.0, 15 MB in the first build after the reorganisation (2026-12-09: data 5.9 MB, wasm 10.2 MB; the original's assets and the leftover uGUI panel are gone). Before, the Unity logo texture (2.7 MB) was in the module data although the splash is off (maybe the hidden *Show Unity Logo* flag): check whether it still is. URP film grain textures and ProBuilder/TMP are project-wide.
 - From the module's QA list (sim side): no touch rotation on phones/tablets; the mouse wheel over the sim zooms instead of scrolling the page; p7's light grey trail has weak contrast on the light stage; on p4 at 1000 rpm the disk can hide the short arrows in some phases.
 - Unity set `preloadedAssets: []` in *Web - Module - Release* (now *Web - Precession - Release*) (Input System asset no longer preloaded, committed as `5e714b8`); check that mouse input (camera) still works in the next module build.
+
+
+## 9 Inertia (Versuch 2, the Trägheitsmoment module)
+
+Built with Claude for Carlo on 2026-12-10, by the module's plan (`../interapt-portal/roadmaps/02-inertia.md`, section 6). The page side (embeds, presets, the contract as the page uses it, spoiler rules) is in `../interapt-inertia-module/design_notes.md`, sections 3–5. **Status:** physics tested (25 NUnit tests, also in Unity with the precession's 17), the scene created and the web build made **in batch mode on a copy of this project** while the editor was open (section 6), screenshots of every preset in headless Chrome; **not yet checked by Carlo in the editor** (the working agreement of this repo), not released.
+
+### Physics (`Assets/Inertia/Physics`, assembly `InertiaPhysics`, no engine references, `double`)
+
+- `Mat3d` (3×3, rotations, outer product) and `VecMath` (what `Vec3d` lacks; `Vec3d` itself unchanged).
+- `InertiaTensor`: primitives about their centre (sphere, full and hollow cylinder, cuboid), rotate (R I Rᵀ), shift (Steiner in tensor form), Θ about any axis. `PrincipalAxes.Of`: cyclic Jacobi, moments ascending, right-handed axes.
+- `RigidBodyModel`: a body from `BodyPart`s (shape, size, mass, centre, orientation, display material); mass, centre of mass, tensor, principal axes, the ellipsoid's display scale (longest semi-axis 1.15 × the body's reach), `ExtentBelow` for the mount. `BodyCatalog`: the ten bodies, generic on purpose (never the lab's dimensions; periods in the lab's 0.7–3 s with `TorsionDefaults`). `Mounting`: yaw about the body's z, then tilt about the world's horizontal y, so a tilt stands the long bodies up.
+- `TorsionOscillator`: Θ φ̈ = −D\* φ − 2γΘ φ̇, RK4; Θ may change mid-swing (φ, φ̇ kept). `FixedAxisRotation`: L⃗ = Θ ω⃗ and the bearing torque ω⃗ × L⃗ for p8.
+- `FallingMassWheel`: α = (m g r − τ_f)/(Θ + m r²), closed-form steps, the marks of one revolution (`Marks`, with a random phase of the 10 Hz clock and 0.3 mm noise). Θ, a and the tension are never sent to the page.
+
+### Scene, built in code
+
+`Inertia → Create scene` (`Editor/InertiaSceneSetup.cs`, rerunnable, saves over the old scene so its GUID stays) makes only the skeleton: cameras, lights and stage through `StudioLook`, the floor, `Stage/Torsion` (`TorsionView`), `Stage/Wheel` (`WheelView`), `Sim` (`SimulationTime`, `InertiaSim`, `InertiaLook` with every material and the font), `WebBridge` (`InertiaWebBridge`), and an orthographic **overlay camera** on the UI layer, stacked on the main camera, with `OverlayPanels`. Everything else is built at runtime from the physics' parts with procedural meshes (`ProceduralMeshes`: cylinder, tube, sphere, box, torus, cone, disc, ring, quad; winding fixed automatically), so no mesh assets and no colliders (no `link.xml` entries needed). Materials are assets in `Assets/Inertia/Materials` (shaders can't be found at runtime in a web build).
+
+| Decision | Why |
+|---|---|
+| **Physics → Unity rotations via the matrix**, `LookRotation(image of R's y column, image of R's z column)` (`InertiaUnity.Q`) | The y–z swap of `PhysicsToUnity` applied to a whole rotation; no angle signs to get wrong (section 3's lesson). |
+| **The body floats on a pin above the carrier**, lifted by its extent below the centre of mass; without the stand at a fixed height | A tilted body must clear the carrier; without the stand (the ellipsoid pages) it turns in place and stays in the camera's view. |
+| **The ellipsoid**: translucent Lit surface plus its three principal sections as forst-grün lines | The translucent surface alone was hard to read on the light stage (screenshots). |
+| **Graph panels and the strip in an overlay camera** | Always in view, never hidden by the apparatus, independent of the orbit; points only. A press on the strip blocks the orbit (`OrbitCamera.BlockOrbit`), a click without dragging picks the nearest mark in its row (10 px). |
+| **The camera's view per preset** (`InertiaSim.ApplyCamera`) | The body's reach sets the distance; with a plot the target moves right so the apparatus sits left of the panel. The wheel has its own view. |
+| **The stopwatch in the sim** | It runs on simulated time; the page shows it from the state. |
+
+### Bridge and build
+
+`InertiaWebBridge` (on `WebBridge`), the template `WebGLTemplates/InertiaModule` (a copy of `PrecessionModule`: its own source names `inertia-module` / `inertia-sim` and allowlist), build profile *Web - Inertia - Release* (generated from the precession's profile: scene, product name *Moment of Inertia*, template, version 1.0.0), `SimBuild.BuildInertiaFromCommandLine`, `Tools/package-web-build.sh Inertia` → `Builds/InertiaWeb.zip` (16 MB; data 6.5 MB, wasm 10.1 MB). Test page: `Tools/inertia-bridge-test.html` (`?p=<preset>&shot=1` applies a preset as soon as the sim runs, for screenshots). Opened directly, the build shows a tilted cuboid with its ellipsoid (the bridge's test preset).
+
+### Open
+
+- Carlo's check in the editor: run *Inertia → Create scene* in his editor (the scene in the repo was made on the copy), look at every preset (`Tools/inertia-bridge-test.html`), tune the look (the stand is generic, after Bild 2.1; wood and brass colours), then release `inertia-sim-v1.0.0`.
+- The headless screenshots warn that the FSR upscaling shader is stripped (`Hidden/Universal Render Pipeline/Edge Adaptive Spatial Upsampling`); whether the precession build does the same in a real browser is worth a look.
+- Touch: the strip's picking works with `Pointer`; the camera still has no touch rotation (section 8).
+

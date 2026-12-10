@@ -5,6 +5,7 @@ The Unity simulations of the INTERAPT learning modules, in one Unity project (Un
 | Simulation | Learning module | Folder | Release |
 |---|---|---|---|
 | Precession: lab gyroscope, simple top, assembly game | [Kreiselpräzession](https://github.com/CVC97/Ilias-Precession-Module) | `Assets/Precession/` | tag `precession-sim-v*`, file `PrecessionWeb.zip` (up to v1.4.0: `module-sim-v*`, `ModuleWeb.zip`) |
+| Inertia: Drehgestell with bodies and their ellipsoid, the wheel of Part B | Trägheitsmoment (`../interapt-inertia-module`, not released) | `Assets/Inertia/` | tag `inertia-sim-v*`, file `InertiaWeb.zip` (none released yet) |
 
 Shared code, materials and look are in `Assets/Shared/`. Why it is built this way, conventions, how to add a simulation, pitfalls and open items: [design_notes.md](design_notes.md).
 
@@ -39,7 +40,8 @@ git commit -am "Simulation precession-sim-v1.5.0" && git push   # the module's d
 
 ## Rules
 
-- Scene changes go through the simulation's editor menu (*Precession → …*, `Assets/Precession/Editor/PrecessionSceneSetup.cs`), not by hand.
+- Scene changes go through the simulation's editor menu (*Precession → …*, `Assets/Precession/Editor/PrecessionSceneSetup.cs`; *Inertia → Create scene*, `Assets/Inertia/Editor/InertiaSceneSetup.cs`), not by hand.
 - Move or rename assets in the Unity editor, or together with their `.meta` file: scenes find assets by the `.meta`'s GUID.
 - A change in `Assets/Shared/` reaches every simulation at its next build: check them all before releasing.
-- Bridge changes (commands, state fields, preset keys): also update the template's allowlist (`Assets/WebGLTemplates/PrecessionModule/index.html`), the module's `shared/sim-embed/` and section 4 of its `design_notes.md`.
+- Bridge changes (commands, state fields, preset keys): also update the template's allowlist (`Assets/WebGLTemplates/PrecessionModule/index.html`, `…/InertiaModule/index.html`), the module's `shared/sim-embed/` and section 4 of its `design_notes.md`.
+- Release the inertia simulation like the precession's above, with `Inertia` in place of `Precession` (menu *Inertia → Build web version*, `Tools/package-web-build.sh Inertia`, tag `inertia-sim-v…`, file `InertiaWeb.zip`, then `sim.version` in `../interapt-inertia-module`).

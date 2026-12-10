@@ -7,6 +7,7 @@ using UnityEngine;
 // Web builds of the simulations, one build profile and one output folder per simulation:
 //   Precession → Build web version   (menu; the same as File → Build Profiles → Web - Precession - Release → Build)
 //   Unity -batchmode -nographics -projectPath . -executeMethod SimBuild.BuildPrecessionFromCommandLine -logFile build.log
+//   Inertia → Build web version      (Web - Inertia - Release; SimBuild.BuildInertiaFromCommandLine)
 //   (only while the editor is closed: project lock)
 // Output Builds/<Name>Web (the folder name gives <Name>Web.loader.js, …), then Tools/package-web-build.sh <Name>.
 // The profile sets gzip with decompression fallback: neither GitHub nor the university's Apache send Content-Encoding.
@@ -14,6 +15,8 @@ using UnityEngine;
 public static class SimBuild {
     private const string PrecessionProfile = "Assets/Settings/Build Profiles/Web - Precession - Release.asset";
     private const string PrecessionOutput = "Builds/PrecessionWeb";
+    private const string InertiaProfile = "Assets/Settings/Build Profiles/Web - Inertia - Release.asset";
+    private const string InertiaOutput = "Builds/InertiaWeb";
 
 
     [MenuItem("Precession/Build web version")]
@@ -21,6 +24,14 @@ public static class SimBuild {
 
     public static void BuildPrecessionFromCommandLine() {
         EditorApplication.Exit(Build(PrecessionProfile, PrecessionOutput) ? 0 : 1);
+    }
+
+
+    [MenuItem("Inertia/Build web version")]
+    public static void BuildInertiaFromMenu() => Build(InertiaProfile, InertiaOutput);
+
+    public static void BuildInertiaFromCommandLine() {
+        EditorApplication.Exit(Build(InertiaProfile, InertiaOutput) ? 0 : 1);
     }
 
 

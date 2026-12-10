@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Test page for the inertia build's bridge: plays the module page's part.
+     Build with menu Inertia → Build web version (→ Builds/InertiaWeb/), then from the repository root:
+       python3 -m http.server 8000
+     and open http://localhost:8000/Tools/inertia-bridge-test.html (same origin as the iframe, as on the module server).
+     ?p=<name> applies one of the presets below as soon as the sim runs (for screenshots). The presets mirror the module's
+     sim-presets.ts in spirit; the module's file is the reference. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inertia bridge test</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; margin: 16px; background: #f0f2f5; color: #111827; }
+    main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; }
+    iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #dee3e9; }
+    section { background: white; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+    h2 { font-size: 14px; margin: 0 0 8px; }
+    button { margin: 2px 4px 2px 0; }
+    textarea { width: 100%; box-sizing: border-box; font: 12px monospace; height: 9em; }
+    pre { font: 12px monospace; margin: 0; white-space: pre-wrap; word-break: break-all; }
+    #log { height: 10em; overflow-y: auto; }
+    label { display: block; margin: 4px 0; }
+    body.shot { margin: 0; }
+    body.shot main { display: block; }
+    body.shot iframe { width: 1280px; height: 720px; aspect-ratio: auto; }
+    body.shot main > div > section, body.shot main > div:last-child { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div>
+      <iframe id="sim" src="../Builds/InertiaWeb/index.html"></iframe>
+      <section>
+        <h2>Log</h2>
+        <pre id="log"></pre>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>Preset</h2>
+        <div id="presets"></div>
+        <textarea id="preset"></textarea>
+        <button id="apply">ApplyPreset</button>
+      </section>
+      <section>
+        <h2>Live</h2>
+        <button data-cmd="StartOscillation">StartOscillation</button>
+        <button data-cmd="Release">Release</button>
+        <button data-cmd="ClearPicks">ClearPicks</button>
+        <button data-cmd="Stopwatch" data-value="toggle">Stopwatch toggle</button>
+        <button data-cmd="Stopwatch" data-value="reset">Stopwatch reset</button>
+        <button data-cmd="Restart">Restart</button>
+        <label>tilt <input data-set="SetTiltDeg" type="range" min="0" max="180" step="15" value="0"></label>
+        <label>yaw <input data-set="SetYawDeg" type="range" min="0" max="90" step="15" value="0"></label>
+        <label>offset cm <input data-set="SetAxisOffset" data-factor="0.01" type="range" min="0" max="12" step="2" value="0"></label>
+        <label>aspect <input data-set="SetAspect" type="range" min="1" max="4" step="0.5" value="4"></label>
+        <label>mass kg <input data-set="SetFallingMassKg" type="range" min="0.1" max="1" step="0.1" value="0.2"></label>
+        <label>body <select id="body">
+          <option>sphere</option><option>cylinder</option><option>hollowCylinder</option><option>disc</option><option>ring</option>
+          <option>cube</option><option selected>rod</option><option>dumbbell</option><option>cuboid</option><option>cross</option>
+        </select></label>
+      </section>
+      <section>
+        <h2>State</h2>
+        <pre id="state">waiting for ready …</pre>
+      </section>
+    </div>
+  </main>
+  <script>
+    const ALL_OFF = { stand: true, axis: false, ellipsoid: false, principalAxes: false, radiusMarker: false, tangentPlane: false,
+                      L: false, omega: false, D: false, labels: false };
+    const P = (o) => Object.assign({ setup: "torsion", body: "rod", aspect: 4, tiltDeg: 0, yawDeg: 0, axisOffset: 0,
+      amplitudeDeg: 45, oscillating: false, spinning: false, spinRpm: 30, torsionConstant: 0, fallingMassKg: 0.2,
+      plot: "none", timeScale: 1, paused: false }, o, { show: Object.assign({}, ALL_OFF, o.show || {}) });
+    const PRESETS = {
+      "p2-axes": P({ body: "dumbbell", oscillating: true, amplitudeDeg: 60, show: { axis: true } }),
+      "p2-axes-90": P({ body: "dumbbell", tiltDeg: 90, oscillating: true, amplitudeDeg: 60, show: { axis: true } }),
+      "p3-torsion": P({ body: "disc", oscillating: true, amplitudeDeg: 60 }),
+      "p3-ring": P({ body: "ring", oscillating: true, amplitudeDeg: 60 }),
+      "p4-steiner": P({ body: "rod", axisOffset: 0.08, oscillating: true, plot: "steiner", show: { axis: true } }),
+      "p5-ellipsoid": P({ body: "cuboid", aspect: 4, tiltDeg: 30, yawDeg: 30, show: { stand: false, axis: true, ellipsoid: true, radiusMarker: true, principalAxes: true } }),
+      "p5-cube": P({ body: "cube", yawDeg: 45, tiltDeg: 54.7, show: { stand: false, axis: true, ellipsoid: true, radiusMarker: true } }),
+      "p5-polar": P({ body: "cross", tiltDeg: 60, plot: "polar", show: { axis: true } }),
+      "p6-strip": P({ setup: "wheel", fallingMassKg: 0.5 }),
+      "free-lab": P({ body: "sphere", oscillating: true }),
+      "p8-l-omega": P({ body: "cuboid", tiltDeg: 30, spinning: true, spinRpm: 20, show: { stand: false, axis: true, ellipsoid: true, L: true, omega: true, D: true, labels: true, tangentPlane: true } }),
+    };
+    const frame = document.getElementById("sim");
+    const log = (m) => { const el = document.getElementById("log"); el.textContent += m + "\n"; el.scrollTop = 1e9; };
+    const send = (cmd, value) => frame.contentWindow.postMessage({ source: "inertia-module", type: "command", cmd, value }, location.origin);
+    const params = new URLSearchParams(location.search);
+    const auto = params.get("p");
+    if (params.has("shot")) document.body.classList.add("shot");
+    let applied = false;
+    window.lastState = null;
+
+    for (const name of Object.keys(PRESETS)) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => { document.getElementById("preset").value = JSON.stringify(PRESETS[name], null, 1); send("ApplyPreset", PRESETS[name]); };
+      document.getElementById("presets").appendChild(b);
+    }
+    document.getElementById("apply").onclick = () => send("ApplyPreset", document.getElementById("preset").value);
+    document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => send(b.dataset.cmd, b.dataset.value));
+    document.querySelectorAll("[data-set]").forEach(i => i.onchange = () => send(i.dataset.set, +i.value * (+(i.dataset.factor || 1))));
+    document.getElementById("body").onchange = (e) => send("SetBody", e.target.value);
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+      const d = event.data;
+      if (!d || d.source !== "inertia-sim") return;
+      if (d.type === "ready") log("ready");
+      if (d.type === "state") {
+        window.lastState = d;
+        document.getElementById("state").textContent = JSON.stringify(d, null, 1);
+        if (auto && !applied && PRESETS[auto]) { applied = true; send("ApplyPreset", PRESETS[auto]); log("applied " + auto); }
+      }
+    });
+    window.inertiaSend = send;
+  </script>
+</body>
+</html>
